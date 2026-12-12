@@ -202,7 +202,7 @@ if not a.static:
             "defineStory({ title: 'Mini', stages: 0, plates: [M0] });\nboot();\n")
         def streams(mp4):
             rc, out = run(['ffprobe', '-v', 'error', '-show_entries', 'stream=codec_type,codec_name', '-of', 'csv=p=0', mp4])
-            return sorted(out.split()) if rc == 0 else ['ffprobe failed: ' + out[-200:]]
+            return sorted(x.strip(',') for x in out.split()) if rc == 0 else ['ffprobe failed: ' + out[-200:]]   # some ffprobe builds end a row with ','
         rc, out = run([sys.executable, 'build.py', os.path.join(mini, 'story_mini.js'), 'mini.html'], cwd=tk)
         if rc == 0: rc, out = run(['node', 'render.mjs', 'mini.html', 'mini.mp4', '--workers', '2', '--bitrate', '2000k'], cwd=tk, timeout=900)
         st = streams(os.path.join(tk, 'mini.mp4')) if rc == 0 else []
