@@ -2460,6 +2460,7 @@ function capReplace(toks, rep) {
 }
 /** a sentence's timed words cut into captions, each { words: [[{w, t0, t1}]] per line } */
 function capChunks(toks) {
+  if (!toks.length) return [];                                          // a replace rule emptied the sentence: no caption
   const words = toks.map(t => t.w), total = words.reduce((s, w) => s + w.length, 0) + words.length - 1;
   const max = 2 * CAPTION.chars, fit = (i, j) => { const l = capLines(words.slice(i, j)); return l ? l.cost * 0.5 : Infinity; };
   let best = null;

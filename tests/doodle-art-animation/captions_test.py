@@ -84,7 +84,7 @@ def variant(name, story_extra='', words=False, long=False):
     open(os.path.join(d, 'story.js'), 'w').write(src)
     rc, out = run([sys.executable, 'build.py', os.path.join(d, 'story.js'), name + '.html'], cwd=tk)
     return rc, out, v
-REP = "captions: { replace: { 'sodium and chloride ions': 'Na⁺ and Cl⁻ ions', 'one by one,': 'one at a time,' } },"
+REP = "captions: { replace: { 'sodium and chloride ions': 'Na⁺ and Cl⁻ ions', 'one by one,': 'one at a time,', 'Nothing has disappeared, though.': '' } },"
 rc0, out0, _ = variant('plain')
 rc1, out1, vlong = variant('long', REP, long=True)
 rc2, out2, vexact = variant('exact', words=True)
@@ -128,6 +128,9 @@ if not a.static:
         check('replace: captions.replace rewrites the spoken words for the reader, inside the sentence\'s time',
               na is not None and 'sodium' not in na['text'] and s1 is not None and s1[0] - 1e-3 <= na['t0'] and na['t1'] <= s1[1] + 0.5   # + the chaining to the next caption
               and any('one at a time,' in c['text'] for c in caps), str([c['text'] for c in caps if c['unit'] == 'P2']))
+        check('replace: a rule that empties a whole sentence drops its caption instead of breaking the film',
+              caps and not any('disappeared' in c['text'] for c in caps) and any(c['text'].startswith('The salt has only') for c in caps),
+              str([c['text'] for c in caps if c['unit'] == 'P1']))
         srt = probe('long.html', 'return window.__srt();').get('result') or ''
         check('replace: the .srt carries the same captions', 'Na⁺ and Cl⁻ ions' in srt.replace('\n', ' ') and srt.count('-->') == len(caps), srt[:200])
 
